@@ -1,0 +1,134 @@
+/* Estilos base y componentes chicos que se usan en toda la app (botones, chips). Ver DESIGN.md. */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-family: var(--fuente);
+  font-size: var(--text-base);
+  line-height: var(--lh-base);
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3 {
+  margin: 0;
+  font-weight: 600;
+}
+
+a {
+  color: var(--color-primary);
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+.mono {
+  font-family: var(--fuente-mono);
+}
+
+/* ---------- Botones ---------- */
+.boton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: 40px;
+  padding: 0 var(--space-4);
+  border-radius: var(--radius-md);
+  border: 1px solid transparent;
+  font: inherit;
+  font-size: var(--text-sm);
+  font-weight: 500;
+  cursor: pointer;
+  text-decoration: none;
+}
+.boton:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.boton-principal {
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+}
+.boton-principal:hover:not(:disabled) {
+  background: var(--color-primary-hover);
+}
+.boton-secundario {
+  background: var(--color-surface);
+  color: var(--color-text);
+  border-color: var(--color-border-strong);
+}
+.boton-secundario:hover:not(:disabled) {
+  background: var(--color-surface-alt);
+}
+.boton-silencioso {
+  background: none;
+  color: var(--color-primary);
+  padding: 0 var(--space-2);
+}
+.boton-silencioso:hover:not(:disabled) {
+  text-decoration: underline;
+}
+@media (max-width: 640px) {
+  .boton {
+    min-height: 44px;
+  }
+}
+
+/* ---------- Chips de estado y prioridad ---------- */
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px var(--space-2);
+  border-radius: var(--radius-sm);
+  font-size: var(--text-xs);
+  line-height: var(--lh-xs);
+  font-weight: 500;
+  white-space: nowrap;
+}
+.chip-punto::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: var(--radius-full);
+  background: currentColor;
+}
+.estado-pendiente {
+  color: var(--estado-pendiente-texto);
+  background: var(--estado-pendiente-fondo);
+}
+.estado-en_resolucion {
+  color: var(--estado-resolucion-texto);
+  background: var(--estado-resolucion-fondo);
+}
+.estado-resuelto {
+  color: var(--estado-resuelto-texto);
+  background: var(--estado-resuelto-fondo);
+}
+.prioridad-urgente {
+  color: var(--prioridad-urgente-texto);
+  background: var(--prioridad-urgente-fondo);
+}
+.prioridad-alta {
+  color: var(--prioridad-alta-texto);
+  background: var(--prioridad-alta-fondo);
+}
+.prioridad-media {
+  color: var(--prioridad-media-texto);
+  background: var(--prioridad-media-fondo);
+}
+.prioridad-baja {
+  color: var(--prioridad-baja-texto);
+  background: none;
+  padding-left: 0;
+}

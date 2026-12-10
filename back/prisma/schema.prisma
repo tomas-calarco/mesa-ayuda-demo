@@ -1,0 +1,142 @@
+// Estructura de la base de datos de Incidencias (PostgreSQL en Neon).
+// Cada "model" es una tabla. Después de cambiar este archivo hay que correr: npm run db:migrar
+
+generator client {
+  provider      = "prisma-client-js"
+  // "native" = tu compu; "rhel-openssl-3.0.x" = los servidores de Vercel
+  binaryTargets = ["native", "rhel-openssl-3.0.x"]
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL") // la que usa la API: la de Neon "pooled" (con -pooler en la dirección)
+  directUrl = env("DIRECT_URL") // la que usan las migraciones: la directa de Neon (sin -pooler)
+}
+
+enum Rol {
+  solicitante // carga incidencias y ve las suyas
+  tecnico // ve la bandeja de todos, toma y resuelve tickets
+  supervisor // todo lo del técnico + asignar y ver el tablero
+}
+
+enum Estado {
+  pendiente
+  en_resolucion
+  resuelto
+}
+
+enum Prioridad {
+  baja
+  media
+  alta
+  urgente
+}
+
+enum Canal {
+  sistema // lo cargó el solicitante en la página
+  telefono // llamó al interno y lo cargó un técnico
+  mensaje // escribió por privado y lo cargó un técnico
+}
+
+model Usuario {
+  id           Int      @id @default(autoincrement())
+  nombre       String
+  area         String? // sector de la empresa (Administración, Ventas…)
+  usuario      String   @unique
+  passwordHash String
+  rol          Rol      @default(solicitante)
+  activo       Boolean  @default(true)
+  cuentaDemo   Boolean  @default(false) // cuentas públicas de la demo
+  creado       DateTime @default(now())
+
+  ticketsPedidos   Ticket[]  @relation("solicitante")
+  ticketsCargados  Ticket[]  @relation("cargadoPor")
+  ticketsAsignados Ticket[]  @relation("tecnico")
+  notas            Nota[]
+  eventos          Evento[]
+  lecturas         Lectura[]
+}
+
+model TipoIncidencia {
+  id      Int      @id @default(autoincrement())
+  nombre  String   @unique
+  orden   Int      @default(0)
+  activo  Boolean  @default(true)
+  tickets Ticket[]
+}
+
+// El número del ticket es el id (la demo arranca en 1001)
+model Ticket {
+  id            Int            @id @default(autoincrement())
+  titulo        String
+  descripcion   String
+  tipoId        Int
+  tipo          TipoIncidencia @relation(fields: [tipoId], references: [id])
+  prioridad     Prioridad      @default(media)
+  estado        Estado         @default(pendiente)
+  canal         Canal          @default(sistema)
+  solicitanteId Int
+  solicitante   Usuario        @relation("solicitante", fields: [solicitanteId], references: [id])
+  cargadoPorId  Int // el mismo solicitante, o el técnico que lo cargó en su nombre
+  cargadoPor    Usuario        @relation("cargadoPor", fields: [cargadoPorId], references: [id])
+  tecnicoId     Int? // null = todavía nadie lo tomó (le llega a todos los técnicos)
+  tecnico       Usuario?       @relation("tecnico", fields: [tecnicoId], references: [id])
+  creado        DateTime       @default(now())
+  tomado        DateTime? // primera vez que un técnico lo tomó o se lo asignaron (tiempo de primera respuesta)
+  resuelto      DateTime?
+  actualizado   DateTime       @default(now()) // último movimiento (nota, cambio de estado…): lo pone el código, para el contador de novedades
+  notas         Nota[]
+  eventos       Evento[]
+  lecturas      Lectura[]
+
+  @@index([estado])
+  @@index([solicitanteId])
+  @@index([tecnicoId])
+}
+
+// Notas del ticket: las públicas las ve el solicitante; las internas, solo técnicos y supervisor
+model Nota {
+  id       Int      @id @default(autoincrement())
+  ticketId Int
+  ticket   Ticket   @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+  autorId  Int
+  autor    Usuario  @relation(fields: [autorId], references: [id])
+  texto    String
+  interna  Boolean  @default(false)
+  creado   DateTime @default(now())
+
+  @@index([ticketId, creado])
+}
+
+// Historial del ticket: quién cambió qué y cuándo
+model Evento {
+  id       Int      @id @default(autoincrement())
+  ticketId Int
+  ticket   Ticket   @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+  autorId  Int
+  autor    Usuario  @relation(fields: [autorId], references: [id])
+  tipo     String // creado, tomado, asignado, estado, prioridad
+  detalle  String // texto listo para mostrar: "Cambió la prioridad de Media a Alta"
+  creado   DateTime @default(now())
+
+  @@index([ticketId, creado])
+}
+
+// Cuándo vio cada usuario cada ticket por última vez (para el contador de novedades)
+model Lectura {
+  usuarioId Int
+  usuario   Usuario  @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
+  ticketId  Int
+  ticket    Ticket   @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+  visto     DateTime @default(now())
+
+  @@id([usuarioId, ticketId])
+}
+
+// Intentos de login, para frenar a quien prueba contraseñas.
+// Se guardan en la base porque en Vercel puede haber varios servidores a la vez.
+model Intento {
+  clave    String   @id // por ejemplo "login|<ip>|<usuario>"
+  cantidad Int
+  hasta    DateTime // cuándo vence la ventana de 15 minutos
+}

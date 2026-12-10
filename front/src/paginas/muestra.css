@@ -1,0 +1,43 @@
+/* Página provisoria del paso 2 (se borra cuando estén las pantallas reales) */
+.muestra {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: var(--space-6) var(--space-4);
+  display: grid;
+  gap: var(--space-5);
+}
+.muestra-encabezado {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--color-primary);
+}
+.muestra-encabezado h1 {
+  font-size: var(--text-xl);
+  line-height: var(--lh-xl);
+  color: var(--color-text);
+}
+.muestra-texto {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  line-height: var(--lh-sm);
+}
+.muestra-tarjeta {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding: var(--space-5);
+  display: grid;
+  gap: var(--space-4);
+}
+.muestra-tarjeta h2 {
+  font-size: var(--text-lg);
+  line-height: var(--lh-lg);
+}
+.muestra-fila {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  align-items: center;
+}

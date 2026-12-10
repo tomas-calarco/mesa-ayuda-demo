@@ -1,0 +1,27 @@
+import express from "express";
+import { config } from "./config.js";
+import { manejarErrores, noEncontrado } from "./middlewares/errores.js";
+import { cabecerasSeguras, cors, exigirJson } from "./middlewares/seguridad.js";
+import { rutasCron } from "./rutas/cron.js";
+
+// La API armada, sin arrancar. La usan dos lugares:
+// - src/servidor.js, que la levanta en tu compu (npm run dev)
+// - api/index.js (en la raíz del repo), que la publica como función de Vercel
+export const app = express();
+
+app.disable("x-powered-by"); // no contar qué tecnología usamos
+if (config.enProduccion) app.set("trust proxy", 1); // detrás del hosting, para ver la IP real (límite de intentos)
+
+app.use(cabecerasSeguras);
+app.use(cors);
+app.use(exigirJson);
+app.use(express.json({ limit: "20kb" }));
+
+// Si alguien abre http://localhost:3000 en el navegador: esto es solo la API, la página es el front
+app.get("/", (_req, res) => res.json({ ok: true, mensaje: "API de Incidencias. La página se abre desde el front." }));
+app.get("/api/salud", (_req, res) => res.json({ ok: true }));
+app.use("/api/cron", rutasCron);
+// Las rutas de sesión, tickets, bandeja y tablero se suman en los próximos pasos
+
+app.use(noEncontrado);
+app.use(manejarErrores);

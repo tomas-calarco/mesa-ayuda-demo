@@ -1,0 +1,6 @@
+{
+  "name": "mesa-ayuda-demo",
+  "private": true,
+  "description": "Incidencias: front (front/) y API (back/). Este archivo le dice a Vercel que api/index.js usa import/export (módulos modernos de JavaScript).",
+  "type": "module"
+}
