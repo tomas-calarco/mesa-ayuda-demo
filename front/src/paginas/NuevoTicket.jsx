@@ -8,10 +8,13 @@ import "./nuevo-ticket.css";
 
 const PRIORIDADES = ["baja", "media", "alta", "urgente"];
 
-// Primero se elige el tipo de incidencia, después se cuenta qué pasa y qué tan urgente es
-export default function NuevoTicket() {
+// Primero se elige el tipo de incidencia, después se cuenta qué pasa y qué tan urgente es.
+// enNombreDeOtro: el técnico o el supervisor cargan un pedido que llegó por teléfono o por mensaje.
+export default function NuevoTicket({ enNombreDeOtro = false }) {
   const navegar = useNavigate();
   const [tipos, setTipos] = useState([]);
+  const [personas, setPersonas] = useState([]);
+  const [pedido, setPedido] = useState({ solicitanteId: "", canal: "telefono", tomarlo: true });
   const [datos, setDatos] = useState({ tipoId: null, titulo: "", descripcion: "", prioridad: "media" });
   const [errores, setErrores] = useState({});
   const [error, setError] = useState("");
@@ -21,17 +24,25 @@ export default function NuevoTicket() {
     api("/tickets/tipos")
       .then(setTipos)
       .catch((e) => setError(e.message));
-  }, []);
+    if (enNombreDeOtro) {
+      api("/tickets/personas")
+        .then(setPersonas)
+        .catch((e) => setError(e.message));
+    }
+  }, [enNombreDeOtro]);
 
   const cambiar = (campo, valor) => {
     setDatos((d) => ({ ...d, [campo]: valor }));
     setErrores((e) => ({ ...e, [campo]: undefined }));
   };
 
+  const volver = enNombreDeOtro ? "/bandeja" : "/mis-tickets";
+
   async function enviar(evento) {
     evento.preventDefault();
     // Avisos rápidos en la página; las reglas de verdad las controla el servidor
     const faltan = {};
+    if (enNombreDeOtro && !pedido.solicitanteId) faltan.solicitanteId = "Elegí quién hizo el pedido.";
     if (!datos.tipoId) faltan.tipoId = "Elegí el tipo de incidencia.";
     if (datos.titulo.trim().length < 5) faltan.titulo = "Contá en pocas palabras qué pasa (mínimo 5 letras).";
     if (datos.descripcion.trim().length < 10) faltan.descripcion = "Contá un poco más qué te pasa (mínimo 10 letras).";
@@ -43,7 +54,8 @@ export default function NuevoTicket() {
     setEnviando(true);
     setError("");
     try {
-      const { id } = await api("/tickets", { metodo: "POST", cuerpo: datos });
+      const cuerpo = enNombreDeOtro ? { ...datos, ...pedido, solicitanteId: Number(pedido.solicitanteId) } : datos;
+      const { id } = await api("/tickets", { metodo: "POST", cuerpo });
       navegar(`/tickets/${id}`, { state: { creado: true } });
     } catch (e) {
       setError(e.message);
@@ -54,15 +66,63 @@ export default function NuevoTicket() {
 
   return (
     <section className="pagina pagina-angosta">
-      <Link to="/mis-tickets" className="volver">
+      <Link to={volver} className="volver">
         <ArrowLeft size={16} aria-hidden="true" />
-        Mis tickets
+        {enNombreDeOtro ? "Bandeja" : "Mis tickets"}
       </Link>
-      <h1 className="pagina-titulo">Nuevo ticket</h1>
+      <h1 className="pagina-titulo">{enNombreDeOtro ? "Cargar ticket" : "Nuevo ticket"}</h1>
+      {enNombreDeOtro && (
+        <p className="pagina-bajada">Para pedidos que llegaron por teléfono o por mensaje: queda a nombre de quien lo pidió.</p>
+      )}
 
       <form className="formulario-ticket" onSubmit={enviar} noValidate>
+        {enNombreDeOtro && (
+          <fieldset className="grupo">
+            <legend>¿Quién lo pide?</legend>
+            <label className="campo">
+              <span>Persona</span>
+              <select
+                value={pedido.solicitanteId}
+                aria-invalid={Boolean(errores.solicitanteId)}
+                aria-describedby={errores.solicitanteId ? "error-solicitante" : undefined}
+                onChange={(e) => {
+                  setPedido({ ...pedido, solicitanteId: e.target.value });
+                  setErrores((x) => ({ ...x, solicitanteId: undefined }));
+                }}
+              >
+                <option value="">Elegí una persona</option>
+                {personas.map((p) => (
+                  <option key={p.id} value={p.id}>
+                    {p.nombre}
+                    {p.area ? ` · ${p.area}` : ""}
+                  </option>
+                ))}
+              </select>
+              {errores.solicitanteId && <span id="error-solicitante" className="campo-error">{errores.solicitanteId}</span>}
+            </label>
+            <div className="campo" role="radiogroup" aria-label="¿Por dónde llegó?">
+              <span>¿Por dónde llegó?</span>
+              <div className="opciones-en-linea">
+                {[
+                  ["telefono", "Llamado al interno"],
+                  ["mensaje", "Mensaje"],
+                ].map(([id, texto]) => (
+                  <label key={id} className="check">
+                    <input type="radio" name="canal" checked={pedido.canal === id} onChange={() => setPedido({ ...pedido, canal: id })} />
+                    {texto}
+                  </label>
+                ))}
+              </div>
+            </div>
+            <label className="check">
+              <input type="checkbox" checked={pedido.tomarlo} onChange={(e) => setPedido({ ...pedido, tomarlo: e.target.checked })} />
+              Lo tomo yo (queda en resolución a mi nombre)
+            </label>
+          </fieldset>
+        )}
+
         <fieldset className="grupo" aria-describedby={errores.tipoId ? "error-tipo" : undefined}>
-          <legend>1. ¿Qué tipo de problema es?</legend>
+          <legend>{enNombreDeOtro ? "¿Qué tipo de problema es?" : "1. ¿Qué tipo de problema es?"}</legend>
           <div className="tipos">
             {tipos.map((t) => {
               const Icono = iconoDeTipo(t.nombre);
@@ -85,7 +145,7 @@ export default function NuevoTicket() {
         </fieldset>
 
         <fieldset className="grupo">
-          <legend>2. Contanos qué pasa</legend>
+          <legend>{enNombreDeOtro ? "¿Qué pasa?" : "2. Contanos qué pasa"}</legend>
           <label className="campo">
             <span>Título</span>
             <input
@@ -114,7 +174,7 @@ export default function NuevoTicket() {
         </fieldset>
 
         <fieldset className="grupo">
-          <legend>3. ¿Qué tan urgente es?</legend>
+          <legend>{enNombreDeOtro ? "Prioridad" : "3. ¿Qué tan urgente es?"}</legend>
           <div className="prioridades">
             {PRIORIDADES.map((p) => (
               <label key={p} className="prioridad-opcion">
@@ -130,9 +190,9 @@ export default function NuevoTicket() {
 
         <div className="acciones">
           <button type="submit" className="boton boton-principal" disabled={enviando}>
-            {enviando ? "Enviando…" : "Enviar ticket"}
+            {enviando ? "Enviando…" : enNombreDeOtro ? "Cargar ticket" : "Enviar ticket"}
           </button>
-          <Link to="/mis-tickets" className="boton boton-secundario">
+          <Link to={volver} className="boton boton-secundario">
             Cancelar
           </Link>
         </div>

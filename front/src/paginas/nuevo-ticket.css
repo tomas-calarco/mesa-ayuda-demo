@@ -151,3 +151,20 @@
     flex: 1;
   }
 }
+
+.pagina-bajada {
+  margin: calc(var(--space-3) * -1) 0 0;
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  line-height: var(--lh-sm);
+}
+.opciones-en-linea {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-5);
+  font-weight: 400;
+}
+.formulario-ticket .check {
+  margin-right: 0;
+  font-weight: 400;
+}

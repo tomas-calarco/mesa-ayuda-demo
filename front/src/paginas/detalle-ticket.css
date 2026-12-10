@@ -198,6 +198,13 @@
   .detalle {
     grid-template-columns: 1fr;
   }
+  /* En celular las acciones del técnico van arriba de la conversación; datos e historial, abajo */
+  .detalle-lateral {
+    display: contents;
+  }
+  .panel-acciones {
+    order: -1;
+  }
 }
 @media (max-width: 640px) {
   .nota,
@@ -207,4 +214,14 @@
   .nota-form-acciones .boton {
     flex: 1;
   }
+}
+
+.panel-acciones .boton {
+  width: 100%;
+}
+.panel-texto {
+  margin: 0;
+  font-size: var(--text-sm);
+  line-height: var(--lh-sm);
+  color: var(--color-text-muted);
 }

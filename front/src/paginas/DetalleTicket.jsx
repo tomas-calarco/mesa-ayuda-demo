@@ -2,6 +2,7 @@ import { ArrowLeft, CheckCircle2, Lock } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import { Link, useLocation, useParams } from "react-router-dom";
 import { api } from "../api.js";
+import AccionesTicket from "../componentes/AccionesTicket.jsx";
 import { ChipEstado, ChipPrioridad, Cuando } from "../componentes/Chips.jsx";
 import { CANALES, iconoDeTipo, numeroTicket } from "../formato.js";
 import { NOMBRE_ROL, usarSesion } from "../sesion.jsx";
@@ -104,7 +105,9 @@ export default function DetalleTicket() {
       {state?.creado && (
         <p className="mensaje-exito" role="status">
           <CheckCircle2 size={18} aria-hidden="true" />
-          Listo, tu ticket {numeroTicket(ticket.id)} se envió a Sistemas. Te avisamos acá cuando haya novedades.
+          {esEquipo
+            ? `Listo, cargaste el ticket ${numeroTicket(ticket.id)} a nombre de ${ticket.solicitante.nombre}.`
+            : `Listo, tu ticket ${numeroTicket(ticket.id)} se envió a Sistemas. Te avisamos acá cuando haya novedades.`}
         </p>
       )}
 
@@ -155,6 +158,8 @@ export default function DetalleTicket() {
         </div>
 
         <aside className="detalle-lateral">
+          {esEquipo && <AccionesTicket ticket={ticket} usuario={usuario} alCambiar={cargar} />}
+
           <section className="panel">
             <h2>Datos</h2>
             <dl className="datos">

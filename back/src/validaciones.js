@@ -24,3 +24,25 @@ export const esquemaNota = z.object({
   texto: z.string().trim().min(1, "Escribí la nota.").max(2000, "La nota puede tener hasta 2000 caracteres."),
   interna: z.boolean().optional().default(false),
 });
+
+// Carga de un ticket por un técnico en nombre de otra persona
+export const esquemaEnNombreDe = z.object({
+  solicitanteId: z.coerce.number({ error: "Elegí quién lo pide." }).int().positive(),
+  canal: z.enum(["telefono", "mensaje"], { error: "Elegí por dónde llegó el pedido." }),
+  tomarlo: z.boolean().optional().default(true),
+});
+
+export const esquemaBandeja = z.object({
+  vista: z.enum(["sin_tomar", "mios", "abiertos", "resueltos"]).optional().default("abiertos"),
+  tipo: z.coerce.number().int().positive().optional(),
+  prioridad: z.enum(["baja", "media", "alta", "urgente"]).optional(),
+  q: z.string().trim().max(80).optional(),
+});
+
+export const esquemaCambioEstado = z.object({
+  estado: z.enum(["pendiente", "en_resolucion", "resuelto"], { error: "Estado no válido." }),
+});
+
+export const esquemaCambioPrioridad = z.object({
+  prioridad: z.enum(["baja", "media", "alta", "urgente"], { error: "Prioridad no válida." }),
+});

@@ -1,0 +1,193 @@
+/* Bandeja del equipo: tabla en escritorio, tarjetas en celular */
+.barra-filtros {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+.buscador {
+  flex: 1 1 260px;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-sm);
+  padding: 0 var(--space-3);
+  color: var(--color-text-muted);
+}
+.buscador:focus-within {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+.buscador input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  background: none;
+  font: inherit;
+  color: var(--color-text);
+  min-height: 40px;
+}
+.campo-en-linea {
+  flex: 0 1 220px;
+}
+
+.tabla-contenedor {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  overflow-x: auto;
+}
+.tabla-bandeja {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--text-sm);
+  line-height: var(--lh-sm);
+}
+.tabla-bandeja th {
+  text-align: left;
+  font-weight: 500;
+  color: var(--color-text-muted);
+  font-size: var(--text-xs);
+  line-height: var(--lh-xs);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  padding: var(--space-3) var(--space-4);
+  border-bottom: 1px solid var(--color-border);
+  white-space: nowrap;
+}
+.tabla-bandeja td {
+  padding: var(--space-3) var(--space-4);
+  border-bottom: 1px solid var(--color-border);
+  vertical-align: middle;
+}
+.tabla-bandeja tbody tr:last-child td {
+  border-bottom: 0;
+}
+.tabla-bandeja tbody tr {
+  position: relative; /* el link del título cubre toda la fila */
+}
+.tabla-bandeja tbody tr:hover {
+  background: var(--color-surface-alt);
+}
+.celda-numero {
+  color: var(--color-text-muted);
+  white-space: nowrap;
+}
+.celda-ticket {
+  min-width: 240px;
+}
+.enlace-fila {
+  display: block;
+  color: var(--color-text);
+  font-weight: 500;
+  font-size: var(--text-base);
+  line-height: var(--lh-base);
+  text-decoration: none;
+}
+.enlace-fila::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+.enlace-fila:hover {
+  text-decoration: underline;
+}
+.celda-sub {
+  color: var(--color-text-muted);
+}
+.celda-tipo {
+  white-space: nowrap;
+  color: var(--color-text-muted);
+}
+.celda-tipo svg {
+  vertical-align: -2px;
+  margin-right: var(--space-1);
+}
+.celda-tecnico {
+  white-space: nowrap;
+}
+/* El botón "Tomar" tiene que quedar por encima del link que cubre la fila */
+.celda-tecnico .boton {
+  position: relative;
+  z-index: 1;
+}
+.celda-fecha {
+  white-space: nowrap;
+  color: var(--color-text-muted);
+}
+.boton-chico {
+  min-height: 32px;
+  padding: 0 var(--space-3);
+}
+
+@media (max-width: 1050px) {
+  .campo-en-linea {
+    flex: 1 1 140px;
+  }
+  .tabla-contenedor {
+    background: none;
+    border: 0;
+    overflow: visible;
+  }
+  .tabla-bandeja thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+  }
+  .tabla-bandeja,
+  .tabla-bandeja tbody {
+    display: grid;
+    gap: var(--space-3);
+  }
+  .tabla-bandeja tbody tr {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: var(--space-2) var(--space-3);
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    padding: var(--space-4);
+  }
+  .tabla-bandeja td {
+    padding: 0;
+    border: 0;
+  }
+  .celda-numero {
+    grid-column: 1;
+  }
+  .celda-fecha {
+    grid-column: 2;
+    grid-row: 1;
+    text-align: right;
+  }
+  .celda-ticket {
+    grid-column: 1 / -1;
+    min-width: 0;
+  }
+  .celda-tipo {
+    grid-column: 1 / -1;
+  }
+  .tabla-bandeja td:nth-child(4),
+  .tabla-bandeja td:nth-child(5) {
+    display: inline-flex;
+  }
+  .tabla-bandeja td:nth-child(4) {
+    grid-column: 1;
+  }
+  .tabla-bandeja td:nth-child(5) {
+    grid-column: 2;
+    justify-self: end;
+  }
+  .celda-tecnico {
+    grid-column: 1 / -1;
+    color: var(--color-text-muted);
+  }
+  .celda-tecnico .boton {
+    width: 100%;
+    min-height: 44px;
+  }
+}

@@ -2,6 +2,7 @@ import { Navigate, Route, Routes } from "react-router-dom";
 import Layout from "./componentes/Layout.jsx";
 import DetalleTicket from "./paginas/DetalleTicket.jsx";
 import EnConstruccion from "./paginas/EnConstruccion.jsx";
+import Bandeja from "./paginas/Bandeja.jsx";
 import Ingresar from "./paginas/Ingresar.jsx";
 import MisTickets from "./paginas/MisTickets.jsx";
 import NuevoTicket from "./paginas/NuevoTicket.jsx";
@@ -23,10 +24,10 @@ function Inicio() {
   return <Navigate to={usuario ? INICIO_POR_ROL[usuario.rol] : "/ingresar"} replace />;
 }
 
-// El solicitante crea a su nombre; el técnico y el supervisor cargan en nombre de otro (paso 5)
+// El solicitante crea a su nombre; el técnico y el supervisor cargan en nombre de otro
 function Nuevo() {
   const { usuario } = usarSesion();
-  return usuario.rol === "solicitante" ? <NuevoTicket /> : <EnConstruccion titulo="Cargar ticket" paso={5} />;
+  return <NuevoTicket key={usuario.rol} enNombreDeOtro={usuario.rol !== "solicitante"} />;
 }
 
 const TODOS = ["solicitante", "tecnico", "supervisor"];
@@ -48,7 +49,7 @@ export default function App() {
           <Route path="/mis-tickets" element={<Protegida roles={["solicitante"]}><MisTickets /></Protegida>} />
           <Route path="/nuevo" element={<Nuevo />} />
           <Route path="/tickets/:id" element={<DetalleTicket />} />
-          <Route path="/bandeja" element={<Protegida roles={EQUIPO}><EnConstruccion titulo="Bandeja" paso={5} /></Protegida>} />
+          <Route path="/bandeja" element={<Protegida roles={EQUIPO}><Bandeja /></Protegida>} />
           <Route path="/tablero" element={<Protegida roles={["supervisor"]}><EnConstruccion titulo="Tablero" paso={6} /></Protegida>} />
         </Route>
         <Route path="*" element={<Navigate to="/" replace />} />
