@@ -4,6 +4,7 @@ import { manejarErrores, noEncontrado } from "./middlewares/errores.js";
 import { cabecerasSeguras, cors, exigirJson } from "./middlewares/seguridad.js";
 import { rutasCron } from "./rutas/cron.js";
 import { rutasSesion } from "./rutas/sesion.js";
+import { rutasTablero } from "./rutas/tablero.js";
 import { rutasTickets } from "./rutas/tickets.js";
 
 // La API armada, sin arrancar. La usan dos lugares:
@@ -24,8 +25,8 @@ app.get("/", (_req, res) => res.json({ ok: true, mensaje: "API de Incidencias. L
 app.get("/api/salud", (_req, res) => res.json({ ok: true }));
 app.use("/api/sesion", rutasSesion);
 app.use("/api/tickets", rutasTickets);
+app.use("/api/tablero", rutasTablero);
 app.use("/api/cron", rutasCron);
-// La bandeja y el tablero se suman en los próximos pasos
 
 app.use(noEncontrado);
 app.use(manejarErrores);

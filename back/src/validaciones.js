@@ -46,3 +46,11 @@ export const esquemaCambioEstado = z.object({
 export const esquemaCambioPrioridad = z.object({
   prioridad: z.enum(["baja", "media", "alta", "urgente"], { error: "Prioridad no válida." }),
 });
+
+export const esquemaAsignar = z.object({
+  tecnicoId: z.coerce.number({ error: "Elegí un técnico." }).int().positive(),
+});
+
+export const esquemaTablero = z.object({
+  dias: z.coerce.number().int().refine((d) => [7, 30].includes(d), "Período no válido.").optional().default(30),
+});

@@ -1,9 +1,9 @@
 import { Navigate, Route, Routes } from "react-router-dom";
 import Layout from "./componentes/Layout.jsx";
 import DetalleTicket from "./paginas/DetalleTicket.jsx";
-import EnConstruccion from "./paginas/EnConstruccion.jsx";
 import Bandeja from "./paginas/Bandeja.jsx";
 import Ingresar from "./paginas/Ingresar.jsx";
+import Tablero from "./paginas/Tablero.jsx";
 import MisTickets from "./paginas/MisTickets.jsx";
 import NuevoTicket from "./paginas/NuevoTicket.jsx";
 import { INICIO_POR_ROL, SesionProvider, usarSesion } from "./sesion.jsx";
@@ -50,7 +50,7 @@ export default function App() {
           <Route path="/nuevo" element={<Nuevo />} />
           <Route path="/tickets/:id" element={<DetalleTicket />} />
           <Route path="/bandeja" element={<Protegida roles={EQUIPO}><Bandeja /></Protegida>} />
-          <Route path="/tablero" element={<Protegida roles={["supervisor"]}><EnConstruccion titulo="Tablero" paso={6} /></Protegida>} />
+          <Route path="/tablero" element={<Protegida roles={["supervisor"]}><Tablero /></Protegida>} />
         </Route>
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>

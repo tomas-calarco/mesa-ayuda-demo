@@ -6,7 +6,7 @@ import { ErrorConEstado } from "../middlewares/errores.js";
 import { requiereRol, requiereSesion } from "../middlewares/requiere-sesion.js";
 import { ES_EQUIPO, INCLUIR_DETALLE, INCLUIR_LISTA, ticketParaDetalle, ticketParaLista } from "../tickets/formato.js";
 import {
-  esquemaBandeja, esquemaCambioEstado, esquemaCambioPrioridad, esquemaEnNombreDe, esquemaId, esquemaNota, esquemaNuevoTicket,
+  esquemaAsignar, esquemaBandeja, esquemaCambioEstado, esquemaCambioPrioridad, esquemaEnNombreDe, esquemaId, esquemaNota, esquemaNuevoTicket,
 } from "../validaciones.js";
 
 export const rutasTickets = Router();
@@ -44,6 +44,17 @@ rutasTickets.get("/tipos", async (_req, res) => {
 // GET /api/tickets/personas: a nombre de quién puede cargar un ticket el equipo
 rutasTickets.get("/personas", soloEquipo, async (_req, res) => {
   res.json(await db.usuario.findMany({ where: { activo: true }, orderBy: { nombre: "asc" }, select: { id: true, nombre: true, area: true } }));
+});
+
+// GET /api/tickets/tecnicos: a quién se le puede asignar un ticket
+rutasTickets.get("/tecnicos", soloEquipo, async (_req, res) => {
+  res.json(
+    await db.usuario.findMany({
+      where: { activo: true, rol: { in: ["tecnico", "supervisor"] } },
+      orderBy: { nombre: "asc" },
+      select: { id: true, nombre: true, rol: true },
+    }),
+  );
 });
 
 // ---------- Listas ----------
@@ -248,6 +259,25 @@ rutasTickets.patch("/:id/prioridad", soloEquipo, async (req, res) => {
         creado: ahora,
       },
     }),
+  ]);
+  res.json({ ok: true });
+});
+
+// POST /api/tickets/:id/asignar: el supervisor le asigna (o reasigna) el ticket a un técnico.
+// Si estaba pendiente sigue pendiente hasta que el técnico lo empiece.
+rutasTickets.post("/:id/asignar", requiereRol("supervisor"), async (req, res) => {
+  const ticket = await ticketVisible(req.params.id, req.usuario, { tecnico: { select: { nombre: true } } });
+  const { tecnicoId } = esquemaAsignar.parse(req.body);
+  if (ticket.estado === "resuelto") throw new ErrorConEstado(409, "Este ticket ya está resuelto: reabrilo para reasignarlo.");
+  const tecnico = await db.usuario.findFirst({ where: { id: tecnicoId, activo: true, rol: { in: ["tecnico", "supervisor"] } } });
+  if (!tecnico) throw new ErrorConEstado(400, "Elegí un técnico de la lista.");
+  if (ticket.tecnicoId === tecnico.id) return res.json({ ok: true });
+
+  const ahora = new Date();
+  const detalle = ticket.tecnico ? `Reasignó el ticket de ${ticket.tecnico.nombre} a ${tecnico.nombre}` : `Asignó el ticket a ${tecnico.nombre}`;
+  await db.$transaction([
+    db.ticket.update({ where: { id: ticket.id }, data: { tecnicoId: tecnico.id, tomado: ticket.tomado ?? ahora, actualizado: ahora } }),
+    db.evento.create({ data: { ticketId: ticket.id, autorId: req.usuario.id, tipo: "asignado", detalle, creado: ahora } }),
   ]);
   res.json({ ok: true });
 });

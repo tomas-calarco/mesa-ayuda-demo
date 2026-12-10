@@ -1,5 +1,5 @@
-import { CheckCircle2, Hand, Play, RotateCcw } from "lucide-react";
-import { useState } from "react";
+import { CheckCircle2, Hand, Play, RotateCcw, UserRoundCheck } from "lucide-react";
+import { useEffect, useState } from "react";
 import { api } from "../api.js";
 import { PRIORIDADES } from "../formato.js";
 
@@ -8,6 +8,14 @@ import { PRIORIDADES } from "../formato.js";
 export default function AccionesTicket({ ticket, usuario, alCambiar }) {
   const [enviando, setEnviando] = useState(null);
   const [error, setError] = useState("");
+  const [tecnicos, setTecnicos] = useState([]);
+  const [elegido, setElegido] = useState("");
+  const esSupervisor = usuario.rol === "supervisor";
+
+  // Solo el supervisor asigna: le traemos la lista de técnicos
+  useEffect(() => {
+    if (esSupervisor) api("/tickets/tecnicos").then(setTecnicos).catch(() => {});
+  }, [esSupervisor]);
 
   const esMio = ticket.tecnico?.id === usuario.id;
   const puedeModificar = usuario.rol === "supervisor" || esMio;
@@ -28,6 +36,10 @@ export default function AccionesTicket({ ticket, usuario, alCambiar }) {
 
   const tomar = () => hacer("tomar", "/tomar", "POST");
   const cambiarEstado = (estado) => hacer(estado, "/estado", "PATCH", { estado });
+  const asignar = async () => {
+    await hacer("asignar", "/asignar", "POST", { tecnicoId: Number(elegido) });
+    setElegido("");
+  };
   const cambiarPrioridad = (prioridad) => hacer("prioridad", "/prioridad", "PATCH", { prioridad });
 
   return (
@@ -77,6 +89,29 @@ export default function AccionesTicket({ ticket, usuario, alCambiar }) {
 
       {!sinTecnico && !puedeModificar && (
         <p className="panel-texto">Este ticket lo tiene {ticket.tecnico.nombre}. Podés dejarle una nota.</p>
+      )}
+
+      {esSupervisor && ticket.estado !== "resuelto" && (
+        <div className="asignar">
+          <label className="campo">
+            <span>{sinTecnico ? "Asignar a" : "Reasignar a"}</span>
+            <select value={elegido} disabled={Boolean(enviando)} onChange={(e) => setElegido(e.target.value)}>
+              <option value="">Elegí un técnico</option>
+              {tecnicos
+                .filter((t) => t.id !== ticket.tecnico?.id)
+                .map((t) => (
+                  <option key={t.id} value={t.id}>
+                    {t.nombre}
+                    {t.id === usuario.id ? " (yo)" : ""}
+                  </option>
+                ))}
+            </select>
+          </label>
+          <button type="button" className="boton boton-secundario" disabled={!elegido || Boolean(enviando)} onClick={asignar}>
+            <UserRoundCheck size={16} aria-hidden="true" />
+            {enviando === "asignar" ? "Asignando…" : "Asignar"}
+          </button>
+        </div>
       )}
 
       {(sinTecnico || puedeModificar) && ticket.estado !== "resuelto" && (
