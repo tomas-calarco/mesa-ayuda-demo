@@ -177,7 +177,7 @@ export const TICKETS = [
   {
     h: 30, tipo: "Sistema / software", pri: "alta", sol: "solicitante-demo",
     titulo: "Error al generar facturas en el sistema",
-    desc: "Cuando quiero emitir una factura me sale \"Error 504\" y no la genera. Me pasa desde esta mañana.",
+    desc: "Cuando quiero emitir una factura me sale \"Error 504\" y no la genera. Me pasa con todas las facturas.",
     tec: "tecnico-demo", tomado: 40, novedad: true,
     notas: [
       { de: "tecnico-demo", min: 45, texto: "Hola Marina, ¿me pasás el número de comprobante que intentabas emitir y el nombre del cliente?" },

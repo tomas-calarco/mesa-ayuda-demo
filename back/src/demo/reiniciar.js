@@ -7,11 +7,26 @@ import { TICKETS } from "./tickets-ejemplo.js";
 const PRIORIDAD = { baja: "Baja", media: "Media", alta: "Alta", urgente: "Urgente" };
 const CANAL = { telefono: "llamó al interno", mensaje: "escribió por mensaje" };
 const MIN = 60 * 1000;
+const HORA = 60 * MIN;
+const DESFASE_ARGENTINA = -3; // UTC-3, sin horario de verano
+
+// Lleva una fecha al horario de oficina más cercano hacia atrás (lunes a viernes de 8 a 18, hora de Argentina),
+// así los tickets de ejemplo no aparecen creados a las 5 de la mañana o un domingo.
+function enHorarioDeOficina(fecha) {
+  let f = new Date(fecha);
+  const horaLocal = (f.getUTCHours() + DESFASE_ARGENTINA + 24) % 24;
+  if (horaLocal < 8) f = new Date(f.getTime() - (horaLocal + 7) * HORA); // pasa al día anterior, 17 h
+  else if (horaLocal >= 18) f = new Date(f.getTime() - (horaLocal - 17) * HORA); // mismo día, 17 h
+  const diaLocal = new Date(f.getTime() + DESFASE_ARGENTINA * HORA).getUTCDay();
+  if (diaLocal === 6) f = new Date(f.getTime() - 24 * HORA); // sábado: viernes
+  if (diaLocal === 0) f = new Date(f.getTime() - 48 * HORA); // domingo: viernes
+  return f;
+}
 
 // Arma un ticket de ejemplo con sus notas, su historial y quién ya lo vio
 function armarTicket(t, { ahora, usuarios, tipos }) {
   const u = (clave) => usuarios[clave];
-  const creado = new Date(ahora.getTime() - t.h * 60 * MIN);
+  const creado = enHorarioDeOficina(new Date(ahora.getTime() - t.h * HORA));
   const en = (minutos) => new Date(creado.getTime() + minutos * MIN);
   const solicitante = u(t.sol);
   const canal = t.canal ?? "sistema";

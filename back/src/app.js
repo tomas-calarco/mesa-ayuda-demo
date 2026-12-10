@@ -4,6 +4,7 @@ import { manejarErrores, noEncontrado } from "./middlewares/errores.js";
 import { cabecerasSeguras, cors, exigirJson } from "./middlewares/seguridad.js";
 import { rutasCron } from "./rutas/cron.js";
 import { rutasSesion } from "./rutas/sesion.js";
+import { rutasTickets } from "./rutas/tickets.js";
 
 // La API armada, sin arrancar. La usan dos lugares:
 // - src/servidor.js, que la levanta en tu compu (npm run dev)
@@ -22,8 +23,9 @@ app.use(express.json({ limit: "20kb" }));
 app.get("/", (_req, res) => res.json({ ok: true, mensaje: "API de Incidencias. La página se abre desde el front." }));
 app.get("/api/salud", (_req, res) => res.json({ ok: true }));
 app.use("/api/sesion", rutasSesion);
+app.use("/api/tickets", rutasTickets);
 app.use("/api/cron", rutasCron);
-// Las rutas de tickets, bandeja y tablero se suman en los próximos pasos
+// La bandeja y el tablero se suman en los próximos pasos
 
 app.use(noEncontrado);
 app.use(manejarErrores);

@@ -1,0 +1,124 @@
+/* Lista de tickets, filtros y encabezados de página */
+.pagina-encabezado {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  flex-wrap: wrap;
+}
+
+.filtros {
+  display: flex;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+}
+.filtro {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 36px;
+  padding: 0 var(--space-3);
+  border-radius: var(--radius-full);
+  border: 1px solid var(--color-border-strong);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+  font-size: var(--text-sm);
+  font-weight: 500;
+  cursor: pointer;
+}
+.filtro:hover {
+  background: var(--color-surface-alt);
+}
+.filtro[aria-pressed="true"] {
+  background: var(--color-primary-soft);
+  border-color: var(--color-primary);
+  color: var(--color-primary);
+}
+.filtro-cuenta {
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+}
+
+.lista-tickets {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+}
+.lista-tickets li + li {
+  border-top: 1px solid var(--color-border);
+}
+.ticket-fila {
+  display: grid;
+  grid-template-columns: 64px 1fr auto;
+  grid-template-areas:
+    "numero titulo chips"
+    ". meta meta";
+  gap: var(--space-1) var(--space-3);
+  padding: var(--space-4) var(--space-5);
+  color: inherit;
+  text-decoration: none;
+}
+.ticket-fila:hover {
+  background: var(--color-surface-alt);
+}
+.ticket-numero {
+  grid-area: numero;
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  line-height: var(--lh-lg);
+}
+.ticket-titulo {
+  grid-area: titulo;
+  font-weight: 500;
+  font-size: var(--text-base);
+  line-height: var(--lh-lg);
+}
+.ticket-chips {
+  grid-area: chips;
+  display: flex;
+  gap: var(--space-2);
+  align-items: center;
+  align-self: start;
+  padding-top: 3px;
+}
+.ticket-meta {
+  grid-area: meta;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-4);
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  line-height: var(--lh-sm);
+}
+.ticket-tipo {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+@media (max-width: 640px) {
+  .ticket-fila {
+    grid-template-columns: 1fr;
+    grid-template-areas:
+      "numero"
+      "titulo"
+      "chips"
+      "meta";
+    padding: var(--space-4);
+  }
+  .ticket-numero {
+    line-height: var(--lh-sm);
+  }
+  .ticket-chips {
+    padding: var(--space-1) 0;
+  }
+  .ticket-meta {
+    flex-direction: column;
+    gap: 0;
+  }
+}

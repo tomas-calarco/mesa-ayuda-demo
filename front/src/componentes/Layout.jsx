@@ -34,8 +34,11 @@ export default function Layout() {
   const { pathname } = useLocation();
   const [menuAbierto, setMenuAbierto] = useState(false);
 
-  // En celular, al cambiar de pantalla se cierra el menú
-  useEffect(() => setMenuAbierto(false), [pathname]);
+  // Al cambiar de pantalla: se cierra el menú (celular) y se vuelve arriba de todo
+  useEffect(() => {
+    setMenuAbierto(false);
+    window.scrollTo(0, 0);
+  }, [pathname]);
 
   async function cerrarSesion() {
     await salir();
