@@ -4,6 +4,7 @@ import { Router } from "express";
 import { db } from "../db.js";
 import { ErrorConEstado } from "../middlewares/errores.js";
 import { requiereRol, requiereSesion } from "../middlewares/requiere-sesion.js";
+import { limitarEscrituras } from "../seguridad/limite-intentos.js";
 import { contarNovedades, lecturaDe, marcarVisto, tieneNovedad } from "../tickets/novedades.js";
 import { ES_EQUIPO, INCLUIR_DETALLE, INCLUIR_LISTA, ticketParaDetalle, ticketParaLista } from "../tickets/formato.js";
 import {
@@ -131,7 +132,7 @@ rutasTickets.get("/bandeja", soloEquipo, async (req, res) => {
 
 // POST /api/tickets: crear un ticket. El solicitante lo crea a su nombre.
 // El técnico o el supervisor pueden cargarlo en nombre de otra persona (solicitanteId + canal).
-rutasTickets.post("/", async (req, res) => {
+rutasTickets.post("/", limitarEscrituras, async (req, res) => {
   const datos = esquemaNuevoTicket.parse(req.body);
   const tipo = await db.tipoIncidencia.findFirst({ where: { id: datos.tipoId, activo: true } });
   if (!tipo) throw new ErrorConEstado(400, "Elegí un tipo de incidencia de la lista.", [{ campo: "tipoId", mensaje: "Elegí un tipo de la lista." }]);
@@ -188,7 +189,7 @@ rutasTickets.get("/:id", async (req, res) => {
 });
 
 // POST /api/tickets/:id/notas: dejar una nota. Solo el equipo puede dejar notas internas.
-rutasTickets.post("/:id/notas", async (req, res) => {
+rutasTickets.post("/:id/notas", limitarEscrituras, async (req, res) => {
   const ticket = await ticketVisible(req.params.id, req.usuario, {});
   const { texto, interna } = esquemaNota.parse(req.body);
   const equipo = ES_EQUIPO(req.usuario);
