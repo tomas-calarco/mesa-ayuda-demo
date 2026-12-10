@@ -1,58 +1,48 @@
-import { Ticket } from "lucide-react";
-import { useEffect, useState } from "react";
-import { api } from "./api.js";
-import "./paginas/muestra.css";
+import { Navigate, Route, Routes } from "react-router-dom";
+import Layout from "./componentes/Layout.jsx";
+import EnConstruccion from "./paginas/EnConstruccion.jsx";
+import Ingresar from "./paginas/Ingresar.jsx";
+import { INICIO_POR_ROL, SesionProvider, usarSesion } from "./sesion.jsx";
 
-// Página provisoria del paso 2: muestra los estilos del DESIGN.md y si la API responde.
-// En los próximos pasos se reemplaza por el ingreso, las pantallas del solicitante, la bandeja y el tablero.
+// Deja pasar solo si hay sesión y el rol está permitido. Si no, manda al ingreso o a su pantalla de inicio.
+// Ojo: esto es solo para la navegación. Los permisos de verdad los controla el servidor en cada pedido.
+function Protegida({ roles, children }) {
+  const { cargando, usuario } = usarSesion();
+  if (cargando) return <p className="cargando">Cargando…</p>;
+  if (!usuario) return <Navigate to="/ingresar" replace />;
+  if (roles && !roles.includes(usuario.rol)) return <Navigate to={INICIO_POR_ROL[usuario.rol]} replace />;
+  return children;
+}
+
+function Inicio() {
+  const { cargando, usuario } = usarSesion();
+  if (cargando) return <p className="cargando">Cargando…</p>;
+  return <Navigate to={usuario ? INICIO_POR_ROL[usuario.rol] : "/ingresar"} replace />;
+}
+
+const TODOS = ["solicitante", "tecnico", "supervisor"];
+const EQUIPO = ["tecnico", "supervisor"];
+
 export default function App() {
-  const [apiAnda, setApiAnda] = useState(null);
-
-  useEffect(() => {
-    api("/salud")
-      .then(() => setApiAnda(true))
-      .catch(() => setApiAnda(false));
-  }, []);
-
   return (
-    <main className="muestra">
-      <header className="muestra-encabezado">
-        <Ticket size={24} strokeWidth={1.5} aria-hidden="true" />
-        <h1>Incidencias</h1>
-      </header>
-      <p className="muestra-texto">Base del proyecto lista. Esta página es provisoria: muestra los estilos del DESIGN.md.</p>
-
-      <section className="muestra-tarjeta" aria-labelledby="t-estados">
-        <h2 id="t-estados">Estados y prioridades</h2>
-        <div className="muestra-fila">
-          <span className="chip chip-punto estado-pendiente">Pendiente</span>
-          <span className="chip chip-punto estado-en_resolucion">En resolución</span>
-          <span className="chip chip-punto estado-resuelto">Resuelto</span>
-        </div>
-        <div className="muestra-fila">
-          <span className="chip prioridad-urgente">Urgente</span>
-          <span className="chip prioridad-alta">Alta</span>
-          <span className="chip prioridad-media">Media</span>
-          <span className="chip prioridad-baja">Baja</span>
-        </div>
-      </section>
-
-      <section className="muestra-tarjeta" aria-labelledby="t-botones">
-        <h2 id="t-botones">Botones</h2>
-        <div className="muestra-fila">
-          <button className="boton boton-principal">Crear ticket</button>
-          <button className="boton boton-secundario">Cancelar</button>
-          <button className="boton boton-silencioso">Ver historial</button>
-          <button className="boton boton-principal" disabled>
-            Deshabilitado
-          </button>
-        </div>
-      </section>
-
-      <p className="muestra-texto">
-        API:{" "}
-        {apiAnda === null ? "revisando…" : apiAnda ? "responde bien." : "no responde (¿está corriendo npm run dev en back/?)."}
-      </p>
-    </main>
+    <SesionProvider>
+      <Routes>
+        <Route path="/" element={<Inicio />} />
+        <Route path="/ingresar" element={<Ingresar />} />
+        <Route
+          element={
+            <Protegida roles={TODOS}>
+              <Layout />
+            </Protegida>
+          }
+        >
+          <Route path="/mis-tickets" element={<Protegida roles={["solicitante"]}><EnConstruccion titulo="Mis tickets" paso={4} /></Protegida>} />
+          <Route path="/nuevo" element={<EnConstruccion titulo="Nuevo ticket" paso={4} />} />
+          <Route path="/bandeja" element={<Protegida roles={EQUIPO}><EnConstruccion titulo="Bandeja" paso={5} /></Protegida>} />
+          <Route path="/tablero" element={<Protegida roles={["supervisor"]}><EnConstruccion titulo="Tablero" paso={6} /></Protegida>} />
+        </Route>
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes>
+    </SesionProvider>
   );
 }

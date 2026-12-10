@@ -1,0 +1,129 @@
+/* Pantalla de ingreso: marca a la izquierda (arriba en celular) y opciones de entrada a la derecha */
+.ingreso {
+  min-height: 100vh;
+  display: grid;
+  grid-template-columns: minmax(280px, 400px) 1fr;
+}
+
+.ingreso-marca {
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+  padding: var(--space-7) var(--space-6);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+.ingreso-logo {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--text-xl);
+  line-height: var(--lh-xl);
+  font-weight: 600;
+}
+.ingreso-empresa {
+  margin: 0;
+  font-size: var(--text-sm);
+  line-height: var(--lh-sm);
+  opacity: 0.85;
+}
+.ingreso-bajada {
+  margin: var(--space-5) 0 0;
+  max-width: 32ch;
+  font-size: var(--text-lg);
+  line-height: var(--lh-lg);
+}
+
+.ingreso-contenido {
+  padding: var(--space-7) var(--space-6);
+  max-width: 720px;
+  width: 100%;
+  display: grid;
+  gap: var(--space-5);
+  align-content: start;
+}
+.ingreso-titulo {
+  font-size: var(--text-xl);
+  line-height: var(--lh-xl);
+}
+.ingreso-subtitulo {
+  font-size: var(--text-base);
+  line-height: var(--lh-base);
+  font-weight: 600;
+}
+.ingreso-ayuda {
+  margin: var(--space-1) 0 var(--space-4);
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  line-height: var(--lh-sm);
+}
+
+.roles-demo {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--space-3);
+}
+.rol-demo {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: var(--space-4);
+  align-items: center;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding: var(--space-4) var(--space-5);
+}
+.rol-demo .boton {
+  min-width: 220px;
+}
+.rol-demo-icono {
+  color: var(--color-primary);
+}
+.rol-demo-texto h2 {
+  font-size: var(--text-base);
+  line-height: var(--lh-base);
+}
+.rol-demo-texto p {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  line-height: var(--lh-sm);
+}
+
+.ingreso-form form {
+  display: grid;
+  gap: var(--space-4);
+  max-width: 360px;
+  margin-top: var(--space-3);
+}
+.ingreso-form-secundario {
+  border-top: 1px solid var(--color-border);
+  padding-top: var(--space-5);
+}
+
+@media (max-width: 800px) {
+  .ingreso {
+    grid-template-columns: 1fr;
+  }
+  .ingreso-marca {
+    padding: var(--space-5) var(--space-4);
+  }
+  .ingreso-bajada {
+    margin-top: var(--space-2);
+    font-size: var(--text-base);
+    line-height: var(--lh-base);
+  }
+  .ingreso-contenido {
+    padding: var(--space-5) var(--space-4);
+  }
+  .rol-demo {
+    grid-template-columns: auto 1fr;
+    padding: var(--space-4);
+  }
+  .rol-demo .boton {
+    grid-column: 1 / -1;
+    min-width: 0;
+  }
+}
