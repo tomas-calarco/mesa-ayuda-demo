@@ -36,10 +36,20 @@ export default function NuevoTicket({ enNombreDeOtro = false }) {
     setErrores((e) => ({ ...e, [campo]: undefined }));
   };
 
+  // Con teclado o lector de pantalla: el foco va al primer campo con error (después de que React lo marque)
+  const llevarAlPrimerError = (formulario) => {
+    requestAnimationFrame(() => {
+      const campo = formulario.querySelector("[aria-invalid=true], .grupo-con-error input");
+      campo?.focus();
+      campo?.scrollIntoView({ block: "center" });
+    });
+  };
+
   const volver = enNombreDeOtro ? "/bandeja" : "/mis-tickets";
 
   async function enviar(evento) {
     evento.preventDefault();
+    const formulario = evento.currentTarget;
     // Avisos rápidos en la página; las reglas de verdad las controla el servidor
     const faltan = {};
     if (enNombreDeOtro && !pedido.solicitanteId) faltan.solicitanteId = "Elegí quién hizo el pedido.";
@@ -48,6 +58,7 @@ export default function NuevoTicket({ enNombreDeOtro = false }) {
     if (datos.descripcion.trim().length < 10) faltan.descripcion = "Contá un poco más qué te pasa (mínimo 10 letras).";
     if (Object.keys(faltan).length) {
       setErrores(faltan);
+      llevarAlPrimerError(formulario);
       return;
     }
 
@@ -61,6 +72,7 @@ export default function NuevoTicket({ enNombreDeOtro = false }) {
       setError(e.message);
       setErrores(Object.fromEntries(e.campos.map((c) => [c.campo, c.mensaje])));
       setEnviando(false);
+      llevarAlPrimerError(formulario);
     }
   }
 
@@ -121,7 +133,7 @@ export default function NuevoTicket({ enNombreDeOtro = false }) {
           </fieldset>
         )}
 
-        <fieldset className="grupo" aria-describedby={errores.tipoId ? "error-tipo" : undefined}>
+        <fieldset className={errores.tipoId ? "grupo grupo-con-error" : "grupo"} aria-describedby={errores.tipoId ? "error-tipo" : undefined}>
           <legend>{enNombreDeOtro ? "¿Qué tipo de problema es?" : "1. ¿Qué tipo de problema es?"}</legend>
           <div className="tipos">
             {tipos.map((t) => {
