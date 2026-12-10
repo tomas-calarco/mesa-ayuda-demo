@@ -1,21 +1,22 @@
 import { ClipboardList, Inbox, LayoutDashboard, LogOut, Menu, Plus, Repeat, Ticket, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import { NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
+import { api } from "../api.js";
 import { NOMBRE_ROL, usarSesion } from "../sesion.jsx";
 import "./layout.css";
 
 // Qué ve cada rol en el menú
 const MENU = {
   solicitante: [
-    { a: "/mis-tickets", texto: "Mis tickets", icono: ClipboardList },
+    { a: "/mis-tickets", texto: "Mis tickets", icono: ClipboardList, novedades: true },
     { a: "/nuevo", texto: "Nuevo ticket", icono: Plus },
   ],
   tecnico: [
-    { a: "/bandeja", texto: "Bandeja", icono: Inbox },
+    { a: "/bandeja", texto: "Bandeja", icono: Inbox, novedades: true },
     { a: "/nuevo", texto: "Cargar ticket", icono: Plus },
   ],
   supervisor: [
-    { a: "/bandeja", texto: "Bandeja", icono: Inbox },
+    { a: "/bandeja", texto: "Bandeja", icono: Inbox, novedades: true },
     { a: "/nuevo", texto: "Cargar ticket", icono: Plus },
     { a: "/tablero", texto: "Tablero", icono: LayoutDashboard },
   ],
@@ -33,11 +34,16 @@ export default function Layout() {
   const navegar = useNavigate();
   const { pathname } = useLocation();
   const [menuAbierto, setMenuAbierto] = useState(false);
+  const [novedades, setNovedades] = useState(0);
 
   // Al cambiar de pantalla: se cierra el menú (celular) y se vuelve arriba de todo
   useEffect(() => {
     setMenuAbierto(false);
     window.scrollTo(0, 0);
+    // Sin tiempo real: el contador se actualiza cada vez que cambiás de pantalla (o recargás)
+    api("/tickets/novedades")
+      .then((d) => setNovedades(d.cantidad))
+      .catch(() => {});
   }, [pathname]);
 
   async function cerrarSesion() {
@@ -53,6 +59,7 @@ export default function Layout() {
             <Ticket size={22} strokeWidth={1.5} aria-hidden="true" />
             <span>Incidencias</span>
           </div>
+          {novedades > 0 && <span className="contador contador-barra" aria-hidden="true">{novedades}</span>}
           <button
             type="button"
             className="boton-menu"
@@ -68,11 +75,17 @@ export default function Layout() {
         <div id="menu-principal" className={menuAbierto ? "lateral-cuerpo abierto" : "lateral-cuerpo"}>
           <nav aria-label="Principal">
             <ul className="menu">
-              {MENU[usuario.rol].map(({ a, texto, icono: Icono }) => (
+              {MENU[usuario.rol].map(({ a, texto, icono: Icono, novedades: conContador }) => (
                 <li key={a}>
                   <NavLink to={a} className="menu-link">
                     <Icono size={18} strokeWidth={1.5} aria-hidden="true" />
                     {texto}
+                    {conContador && novedades > 0 && (
+                      <span className="contador">
+                        {novedades}
+                        <span className="solo-lectores"> {novedades === 1 ? "novedad" : "novedades"}</span>
+                      </span>
+                    )}
                   </NavLink>
                 </li>
               ))}

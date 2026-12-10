@@ -122,3 +122,9 @@
     gap: 0;
   }
 }
+
+/* Tickets con novedades: título en negrita (además del punto) */
+.ticket-titulo.con-novedad,
+.enlace-fila.con-novedad {
+  font-weight: 600;
+}

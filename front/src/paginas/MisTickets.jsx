@@ -74,8 +74,14 @@ export default function MisTickets() {
             return (
               <li key={t.id}>
                 <Link to={`/tickets/${t.id}`} className="ticket-fila">
-                  <span className="ticket-numero mono">{numeroTicket(t.id)}</span>
-                  <span className="ticket-titulo">{t.titulo}</span>
+                  <span className="ticket-numero mono">
+                    {t.novedad && <span className="punto-novedad" title="Tiene novedades" />}
+                    {numeroTicket(t.id)}
+                  </span>
+                  <span className={t.novedad ? "ticket-titulo con-novedad" : "ticket-titulo"}>
+                    {t.titulo}
+                    {t.novedad && <span className="solo-lectores"> (tiene novedades)</span>}
+                  </span>
                   <span className="ticket-chips">
                     <ChipEstado estado={t.estado} />
                     <ChipPrioridad prioridad={t.prioridad} />

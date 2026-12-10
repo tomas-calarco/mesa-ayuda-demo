@@ -191,3 +191,17 @@ a {
   color: var(--color-text-muted);
   text-align: center;
 }
+
+/* Marca de "tiene novedades" en las listas */
+.punto-novedad {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-right: 6px;
+  border-radius: var(--radius-full);
+  background: var(--color-primary);
+  vertical-align: 1px;
+}
+.con-novedad {
+  font-weight: 600;
+}

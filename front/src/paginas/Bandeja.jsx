@@ -150,9 +150,15 @@ export default function Bandeja() {
                 const Icono = iconoDeTipo(t.tipo.nombre);
                 return (
                   <tr key={t.id}>
-                    <td className="mono celda-numero">{numeroTicket(t.id)}</td>
+                    <td className="mono celda-numero">
+                      {t.novedad && <span className="punto-novedad" title="Tiene novedades" />}
+                      {numeroTicket(t.id)}
+                    </td>
                     <td className="celda-ticket">
-                      <Link to={`/tickets/${t.id}`} className="enlace-fila">{t.titulo}</Link>
+                      <Link to={`/tickets/${t.id}`} className={t.novedad ? "enlace-fila con-novedad" : "enlace-fila"}>
+                        {t.titulo}
+                        {t.novedad && <span className="solo-lectores"> (tiene novedades)</span>}
+                      </Link>
                       <span className="celda-sub">
                         {t.solicitante.nombre}
                         {t.solicitante.area ? ` · ${t.solicitante.area}` : ""}

@@ -4,6 +4,7 @@ import { Router } from "express";
 import { db } from "../db.js";
 import { ErrorConEstado } from "../middlewares/errores.js";
 import { requiereRol, requiereSesion } from "../middlewares/requiere-sesion.js";
+import { contarNovedades, lecturaDe, marcarVisto, tieneNovedad } from "../tickets/novedades.js";
 import { ES_EQUIPO, INCLUIR_DETALLE, INCLUIR_LISTA, ticketParaDetalle, ticketParaLista } from "../tickets/formato.js";
 import {
   esquemaAsignar, esquemaBandeja, esquemaCambioEstado, esquemaCambioPrioridad, esquemaEnNombreDe, esquemaId, esquemaNota, esquemaNuevoTicket,
@@ -59,17 +60,22 @@ rutasTickets.get("/tecnicos", soloEquipo, async (_req, res) => {
 
 // ---------- Listas ----------
 
+// GET /api/tickets/novedades: cuántos tickets se movieron desde la última vez que los vi (para el menú)
+rutasTickets.get("/novedades", async (req, res) => {
+  res.json({ cantidad: await contarNovedades(req.usuario) });
+});
+
 // GET /api/tickets/mios: los tickets que pedí yo (abiertos primero, después los más recientes)
 rutasTickets.get("/mios", async (req, res) => {
   const tickets = await db.ticket.findMany({
     where: { solicitanteId: req.usuario.id },
-    include: INCLUIR_LISTA,
+    include: { ...INCLUIR_LISTA, ...lecturaDe(req.usuario.id) },
     orderBy: { actualizado: "desc" },
     take: 200,
   });
   const abiertos = tickets.filter((t) => t.estado !== "resuelto");
   const cerrados = tickets.filter((t) => t.estado === "resuelto");
-  res.json([...abiertos, ...cerrados].map(ticketParaLista));
+  res.json([...abiertos, ...cerrados].map((t) => ({ ...ticketParaLista(t), novedad: tieneNovedad(t) })));
 });
 
 // GET /api/tickets/bandeja?vista=&tipo=&prioridad=&q=: la bandeja del equipo, con la cantidad de cada vista
@@ -99,7 +105,7 @@ rutasTickets.get("/bandeja", soloEquipo, async (req, res) => {
   const [tickets, ...cuentas] = await Promise.all([
     db.ticket.findMany({
       where: { ...VISTAS[vista], ...filtros },
-      include: INCLUIR_LISTA,
+      include: { ...INCLUIR_LISTA, ...lecturaDe(yo) },
       orderBy: vista === "resueltos" ? { resuelto: "desc" } : { creado: "asc" },
       take: vista === "resueltos" ? 100 : 300,
     }),
@@ -112,7 +118,11 @@ rutasTickets.get("/bandeja", soloEquipo, async (req, res) => {
   if (vista !== "resueltos") tickets.sort((a, b) => ORDEN_PRIORIDAD[a.prioridad] - ORDEN_PRIORIDAD[b.prioridad] || a.creado - b.creado);
 
   res.json({
-    tickets: tickets.map(ticketParaLista),
+    // Solo marcamos novedad en lo que le importa a esta persona: los suyos abiertos y los que nadie tomó
+    tickets: tickets.map((t) => ({
+      ...ticketParaLista(t),
+      novedad: t.estado !== "resuelto" && (!t.tecnicoId || t.tecnicoId === yo) && tieneNovedad(t),
+    })),
     cuentas: { sin_tomar: cuentas[0], mios: cuentas[1], abiertos: cuentas[2] },
   });
 });
@@ -173,6 +183,7 @@ rutasTickets.post("/", async (req, res) => {
 // GET /api/tickets/:id: el detalle con notas e historial (sin notas internas para el solicitante)
 rutasTickets.get("/:id", async (req, res) => {
   const ticket = await ticketVisible(req.params.id, req.usuario);
+  await marcarVisto(req.usuario.id, ticket.id);
   res.json(ticketParaDetalle(ticket, req.usuario));
 });
 
@@ -191,6 +202,7 @@ rutasTickets.post("/:id/notas", async (req, res) => {
     db.nota.create({ data: { ticketId: ticket.id, autorId: req.usuario.id, texto, interna, creado: ahora } }),
     // Una nota interna no es novedad para el solicitante: solo movemos "actualizado" si es pública
     ...(interna ? [] : [db.ticket.update({ where: { id: ticket.id }, data: { actualizado: ahora } })]),
+    marcarVisto(req.usuario.id, ticket.id, ahora),
   ]);
   res.status(201).json({ ok: true });
 });
@@ -214,6 +226,7 @@ rutasTickets.post("/:id/tomar", soloEquipo, async (req, res) => {
 
   const detalle = ticket.tecnicoId === yo.id ? "Cambió el estado a En resolución" : "Tomó el ticket";
   await db.evento.create({ data: { ticketId: ticket.id, autorId: yo.id, tipo: ticket.tecnicoId === yo.id ? "estado" : "tomado", detalle, creado: ahora } });
+  await marcarVisto(yo.id, ticket.id, ahora);
   res.json({ ok: true });
 });
 
@@ -233,6 +246,7 @@ rutasTickets.patch("/:id/estado", soloEquipo, async (req, res) => {
       data: { estado, resuelto: estado === "resuelto" ? ahora : null, actualizado: ahora },
     }),
     db.evento.create({ data: { ticketId: ticket.id, autorId: req.usuario.id, tipo: "estado", detalle, creado: ahora } }),
+    marcarVisto(req.usuario.id, ticket.id, ahora),
   ]);
   res.json({ ok: true });
 });
@@ -259,6 +273,7 @@ rutasTickets.patch("/:id/prioridad", soloEquipo, async (req, res) => {
         creado: ahora,
       },
     }),
+    marcarVisto(req.usuario.id, ticket.id, ahora),
   ]);
   res.json({ ok: true });
 });
@@ -278,6 +293,7 @@ rutasTickets.post("/:id/asignar", requiereRol("supervisor"), async (req, res) =>
   await db.$transaction([
     db.ticket.update({ where: { id: ticket.id }, data: { tecnicoId: tecnico.id, tomado: ticket.tomado ?? ahora, actualizado: ahora } }),
     db.evento.create({ data: { ticketId: ticket.id, autorId: req.usuario.id, tipo: "asignado", detalle, creado: ahora } }),
+    marcarVisto(req.usuario.id, ticket.id, ahora),
   ]);
   res.json({ ok: true });
 });
